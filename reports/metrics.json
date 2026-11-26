@@ -1,0 +1,43 @@
+{
+  "dataset": "California Housing (scikit-learn), 1990 US census block groups",
+  "target": "median house value, in units of $100,000",
+  "features": [
+    "MedInc",
+    "HouseAge",
+    "AveRooms",
+    "AveBedrms",
+    "Population",
+    "AveOccup",
+    "Latitude",
+    "Longitude"
+  ],
+  "n_train": 16512,
+  "n_test": 4128,
+  "cv_folds": 5,
+  "random_state": 42,
+  "selected_model": "gradient_boosting",
+  "models": {
+    "mean_baseline": {
+      "cv_rmse_mean": 1.1561855660646667,
+      "cv_rmse_std": 0.01283040190290565,
+      "test_rmse": 1.1448563543099792,
+      "test_mae": 0.9060685490007149,
+      "test_r2": -0.00021908714592466794
+    },
+    "linear_regression": {
+      "cv_rmse_mean": 0.7205271873526421,
+      "cv_rmse_std": 0.010284620997322663,
+      "test_rmse": 0.745581383012776,
+      "test_mae": 0.5332001304956565,
+      "test_r2": 0.5757877060324512
+    },
+    "gradient_boosting": {
+      "cv_rmse_mean": 0.472994842932282,
+      "cv_rmse_std": 0.0054326161499106745,
+      "test_rmse": 0.4653991953632404,
+      "test_mae": 0.3110552128758936,
+      "test_r2": 0.8347108310143663
+    }
+  },
+  "scikit_learn_version": "1.9.1"
+}
