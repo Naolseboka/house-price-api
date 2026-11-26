@@ -37,5 +37,11 @@ jobs:
           ruff check .
           ruff format --check .
 
+      - name: Cache the California Housing dataset
+        uses: actions/cache@v6
+        with:
+          path: ~/scikit_learn_data
+          key: scikit-learn-data-california-housing
+
       - name: Test
         run: pytest
