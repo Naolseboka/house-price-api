@@ -12,7 +12,7 @@ and Docker.
 ## Roadmap
 
 - [x] [#1](https://github.com/Naolseboka/house-price-api/issues/1) Train and evaluate a model on the California Housing dataset
-- [ ] [#2](https://github.com/Naolseboka/house-price-api/issues/2) Serve predictions with FastAPI
+- [x] [#2](https://github.com/Naolseboka/house-price-api/issues/2) Serve predictions with FastAPI
 - [ ] [#3](https://github.com/Naolseboka/house-price-api/issues/3) Package the API as a Docker image
 
 ## Results
@@ -48,6 +48,50 @@ python -m house_price.train
 
 This downloads the dataset (cached by scikit-learn in `~/scikit_learn_data`), prints the table
 above, and writes the model to `models/model.joblib` and the metrics to `reports/metrics.json`.
+
+## Run the API
+
+After training, start the server:
+
+```bash
+uvicorn house_price.api:app --reload
+```
+
+Interactive docs are at <http://localhost:8000/docs>. Ask for a prediction:
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d @examples/request.json
+```
+
+```json
+{"median_house_value_usd": 420088, "model": "gradient_boosting"}
+```
+
+[`examples/request.json`](examples/request.json) is the dataset's first block group (Berkeley),
+whose actual median value was $452,600.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/health` | Liveness check and API version |
+| `GET` | `/model` | Selected model, its features and its test metrics |
+| `POST` | `/predict` | Predicted median house value for one block group |
+
+`/predict` takes the eight features as JSON, validates them (all fields required, no extra
+fields, coordinates must fall within California) and returns `422` with details for bad input.
+The model is loaded once at startup from `MODEL_PATH` (default `models/model.joblib`); if the file
+is missing the server refuses to start rather than failing on the first request.
+
+| Field | Meaning |
+|---|---|
+| `median_income` | Median household income, in $10,000s |
+| `house_age` | Median house age, in years |
+| `avg_rooms` | Average rooms per household |
+| `avg_bedrooms` | Average bedrooms per household |
+| `population` | People living in the block group |
+| `avg_occupancy` | Average people per household |
+| `latitude`, `longitude` | Location of the block group |
 
 ## Development
 
