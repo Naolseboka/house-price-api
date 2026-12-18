@@ -12,9 +12,11 @@ license-files = ["LICENSE"]
 authors = [{ name = "Naol Seboka" }]
 requires-python = ">=3.12"
 dependencies = [
+  "fastapi>=0.115",
   "joblib>=1.4",
   "pandas>=2.2",
   "scikit-learn>=1.6",
+  "uvicorn>=0.30",
 ]
 
 [tool.setuptools.packages.find]
