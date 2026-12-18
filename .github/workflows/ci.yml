@@ -45,3 +45,32 @@ jobs:
 
       - name: Test
         run: pytest
+
+  docker:
+    name: Docker image builds and serves predictions
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t house-price-api:ci .
+
+      - name: Start container
+        run: docker run -d --name api -p 8000:8000 house-price-api:ci
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && break
+            sleep 1
+          done
+          curl -fsS http://localhost:8000/model | jq .
+          curl -fsS -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d @examples/request.json | tee prediction.json
+          jq -e '.median_house_value_usd > 0' prediction.json
+
+      - name: Container logs
+        if: always()
+        run: docker logs api
