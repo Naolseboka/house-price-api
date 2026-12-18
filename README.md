@@ -6,14 +6,14 @@ Predict the median house value of a California neighbourhood from census data. A
 model is trained and evaluated against simple baselines, then served as a JSON API with FastAPI
 and Docker.
 
-> **Status:** work in progress. Each step is tracked as a GitHub issue and delivered through a
-> pull request that has to pass CI.
+Built in the open: each step below was tracked as a GitHub issue and delivered through a pull
+request that had to pass CI.
 
 ## Roadmap
 
 - [x] [#1](https://github.com/Naolseboka/house-price-api/issues/1) Train and evaluate a model on the California Housing dataset
 - [x] [#2](https://github.com/Naolseboka/house-price-api/issues/2) Serve predictions with FastAPI
-- [ ] [#3](https://github.com/Naolseboka/house-price-api/issues/3) Package the API as a Docker image
+- [x] [#3](https://github.com/Naolseboka/house-price-api/issues/3) Package the API as a Docker image
 
 ## Results
 
@@ -92,6 +92,18 @@ is missing the server refuses to start rather than failing on the first request.
 | `population` | People living in the block group |
 | `avg_occupancy` | Average people per household |
 | `latitude`, `longitude` | Location of the block group |
+
+## Run with Docker
+
+```bash
+docker build -t house-price-api .
+docker run --rm -p 8000:8000 house-price-api
+```
+
+The build is multi-stage: it installs the pinned dependencies, trains the model inside the build
+(so the image never depends on a model file from someone's laptop), then copies only the trained
+model into a slim runtime image that runs as a non-root user and has a health check. CI builds
+the image on every pull request and sends it a real prediction request.
 
 ## Development
 
